@@ -20,7 +20,8 @@ jobs:
       - name: Crear proyecto
         run: |
           mkdir -p app/src/main/assets app/src/main/java/com/creador/vslice
-          html="$(ls *.html | sort -V | tail -1)"
+          html=index.html
+          [ -f "$html" ] || html="$(ls *.html | sort -V | tail -1)"
           cp "$html" app/src/main/assets/index.html
 
           echo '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' | base64 -d > app/firma.keystore
@@ -57,7 +58,9 @@ jobs:
           cat > app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
             <uses-permission android:name="android.permission.INTERNET"/>
-            <application android:label="Creador V-Slice" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
+            <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>
+            <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29"/>
+            <application android:requestLegacyExternalStorage="true" android:label="Creador V-Slice" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen">
               <activity android:name=".MainActivity" android:exported="true"
                   android:screenOrientation="sensorLandscape"
                   android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|uiMode">
@@ -111,6 +114,11 @@ jobs:
           import android.view.View;
           import android.webkit.*;
           import android.widget.Toast;
+          import android.content.pm.PackageManager;
+          import android.os.Build;
+          import android.os.Environment;
+          import android.provider.Settings;
+          import org.json.*;
           import java.io.*;
 
           public class MainActivity extends Activity {
@@ -133,6 +141,16 @@ jobs:
                       @Override
                       public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                           if (!"app.local".equals(r.getUrl().getHost())) return null;
+                          if ("/dl".equals(r.getUrl().getPath())) {
+                              try {
+                                  File root = downloads().getCanonicalFile();
+                                  File f = new File(root, r.getUrl().getQueryParameter("p")).getCanonicalFile();
+                                  if (!f.getPath().startsWith(root.getPath() + File.separator)) throw new IOException();
+                                  return new WebResourceResponse("application/octet-stream", null, new FileInputStream(f));
+                              } catch (Exception e) {
+                                  return new WebResourceResponse("text/plain", "UTF-8", 404, "Not found", null, new ByteArrayInputStream(new byte[0]));
+                              }
+                          }
                           String name = r.getUrl().getPath().substring(1);
                           String mime = name.endsWith(".js") ? "application/javascript" : "text/html";
                           try {
@@ -191,11 +209,68 @@ jobs:
                   if (web.canGoBack()) web.goBack(); else super.onBackPressed();
               }
 
+              private File downloads() {
+                  return Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+              }
+
+              private boolean allowed() {
+                  if (Build.VERSION.SDK_INT >= 30) return Environment.isExternalStorageManager();
+                  return checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED;
+              }
+
+              private void scan(File dir, String prefix, int depth, JSONArray all) {
+                  File[] files = dir.listFiles();
+                  if (files == null) return;
+                  for (File f : files) {
+                      if (all.length() >= 3000) return;
+                      if (f.getName().startsWith(".")) continue;
+                      if (f.isDirectory()) {
+                          if (depth < 3) scan(f, prefix + f.getName() + "/", depth + 1, all);
+                      } else {
+                          try {
+                              all.put(new JSONObject().put("p", prefix + f.getName()).put("s", f.length()).put("m", f.lastModified()));
+                          } catch (JSONException e) { }
+                      }
+                  }
+              }
+
+              @Override
+              protected void onResume() {
+                  super.onResume();
+                  if (web != null) web.evaluateJavascript("dispatchEvent(new Event('vsn-volver'))", null);
+              }
               private void say(String text) {
                   runOnUiThread(() -> Toast.makeText(this, text, Toast.LENGTH_LONG).show());
               }
 
               class Bridge {
+                  @JavascriptInterface
+                  public boolean canRead() {
+                      return allowed();
+                  }
+
+                  @JavascriptInterface
+                  public void askRead() {
+                      runOnUiThread(() -> {
+                          if (Build.VERSION.SDK_INT < 30) {
+                              requestPermissions(new String[] { android.Manifest.permission.READ_EXTERNAL_STORAGE }, 2);
+                              return;
+                          }
+                          try {
+                              startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + getPackageName())));
+                          } catch (Exception e) {
+                              startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
+                          }
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public String listDownloads() {
+                      JSONArray all = new JSONArray();
+                      if (allowed()) scan(downloads(), "", 0, all);
+                      return all.toString();
+                  }
+
                   @JavascriptInterface
                   public void begin(String name) {
                       try {
