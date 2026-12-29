@@ -182,7 +182,11 @@ function setLang(l){LANG=l;try{localStorage.setItem('vsn41-lang',l)}catch(e){}do
 addEventListener('DOMContentLoaded',()=>{setLang(LANG);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')walkTr(m.target);else m.addedNodes.forEach(walkTr)}}).observe(document.body,{childList:true,subtree:true,characterData:true})});
 </script><style>body:has(#fmenu.show) #exitb{display:none}</style><style>#homeb{display:none;position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:96;width:46px;height:46px;border-radius:50%;background:#e8435f;border:none;align-items:center;justify-content:center;padding:0}
 body:has(#fmenu.show) #homeb{display:inline-flex}
-#byeov{position:fixed;inset:0;z-index:300;background:#14121c;display:flex;align-items:center;justify-content:center;font-size:18px}</style><style id="mods-css">#createp .mm{display:flex;flex-direction:column;gap:8px;height:100%}#createp .mm-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(150px,38%) 1fr;gap:10px}#createp .mm-list,#createp .mm-info{overflow:auto;background:#1d1638;border:1px solid #352b5c;border-radius:14px;padding:6px}#createp .mm-info{padding:12px}#createp .mm-row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:6px;margin:2px 0;border:0;border-radius:10px;background:transparent;color:#fff;min-height:48px;font-size:14px}#createp .mm-row.sel{background:#fff;color:#111}#createp .mm-row.off{opacity:.55}#createp .mm-row.sel.off{opacity:1;background:#c9c4dc}#createp .mm-i{width:40px;height:40px;object-fit:contain;border-radius:8px;flex:none}#createp .mm-i.q{display:flex;align-items:center;justify-content:center;font-size:22px;color:#ddd;background:#555}#createp .mm-big{width:88px;height:88px;font-size:44px}#createp .mm-head{display:flex;gap:12px;align-items:center}#createp .mm-t{font-size:20px;font-weight:800;color:#ffd96a;margin-bottom:4px}#createp .mm-d{font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}#createp .mm-empty{opacity:.7;padding:8px;font-size:14px}#createp .mm-busy{background:#352b5c;border-radius:10px;padding:8px;font-weight:700}#createp .mm-bar{display:flex;gap:8px;align-items:center;padding-right:64px}#createp .mm-bar button{min-width:48px;min-height:48px;font-size:20px;padding:6px 12px;border-radius:12px}#createp .mm-bar .rl{margin-right:auto;font-size:16px;font-weight:800;letter-spacing:1px;color:#ff6b6b}#createp .mm-bar .pw{background:#7a2323;color:#fff}#createp .mm-bar .pw.on{background:#1f8f3f}@media(max-width:560px){#createp .mm-main{grid-template-columns:1fr;grid-template-rows:minmax(120px,40%) 1fr}}</style>
+#byeov{position:fixed;inset:0;z-index:300;background:#14121c;display:flex;align-items:center;justify-content:center;font-size:18px}</style><style id="mods-css">#createp .mm{display:flex;flex-direction:column;gap:8px;height:100%}#createp .mm-main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(150px,38%) 1fr;gap:10px}#createp .mm-list,#createp .mm-info{overflow:auto;background:#1d1638;border:1px solid #352b5c;border-radius:14px;padding:6px}#createp .mm-info{padding:12px}#createp .mm-row{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:6px;margin:2px 0;border:0;border-radius:10px;background:transparent;color:#fff;min-height:48px;font-size:14px}#createp .mm-row.sel{background:#fff;color:#111}#createp .mm-row.off{opacity:.55}#createp .mm-row.sel.off{opacity:1;background:#c9c4dc}#createp .mm-i{width:40px;height:40px;object-fit:contain;border-radius:8px;flex:none}#createp .mm-i.q{display:flex;align-items:center;justify-content:center;font-size:22px;color:#ddd;background:#555}#createp .mm-big{width:88px;height:88px;font-size:44px}#createp .mm-head{display:flex;gap:12px;align-items:center}#createp .mm-t{font-size:20px;font-weight:800;color:#ffd96a;margin-bottom:4px}#createp .mm-d{font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}#createp .mm-empty{opacity:.7;padding:8px;font-size:14px}#createp .mm-busy{background:#352b5c;border-radius:10px;padding:8px;font-weight:700}#createp .mm-bar{display:flex;gap:8px;align-items:center;padding-right:64px}#createp .mm-bar button{min-width:48px;min-height:48px;font-size:20px;padding:6px 12px;border-radius:12px}#createp .mm-bar .rl{margin-right:auto;font-size:16px;font-weight:800;letter-spacing:1px;color:#ff6b6b}#createp .mm-bar .pw{background:#7a2323;color:#fff}#createp .mm-bar .pw.on{background:#1f8f3f}
+#createp .mm-bar button.lev{width:96px;height:62px;padding:0;border:0;background:none;box-shadow:none;transition:scale .1s}
+#createp .mm-bar button.lev svg{display:block;width:100%;height:100%}
+#createp .mm-bar button.lev:active{scale:.92}
+#createp .mm-bar button.lev:disabled{opacity:.4}@media(max-width:560px){#createp .mm-main{grid-template-columns:1fr;grid-template-rows:minmax(120px,40%) 1fr}}</style>
 </head><body data-ui="s">
 <div id="title"><div id="tlogo"><span>Creador</span><span>Editor</span></div><button id="ttap">Tap the screen to begin</button></div>
 <div id="fmenu"><div id="flist"></div></div><div id="wipe"></div>
@@ -3950,9 +3954,12 @@ async function autosave(force){
  if(S.dirty.size+S.added.size)mod.__vskeep=true;
  try{
   await flushDirty();
+  if(mod.__fus)await guardarFusion(mod);
+  else{
   const blob=await mod.generateAsync({type:'blob',compression:'STORE'});
   await DB.set('project',{name,blob,savedAt:Date.now(),id:mod.__vsid});
   if(mod.__vskeep)try{await window.__libPut?.(mod,name,songs,blob)}catch(e){if(!mod.__vsfull){mod.__vsfull=true;alert('No se pudo guardar en Mis charts (¿falta espacio?).')}}
+  }
   await DB.set('port',portState());
   if(S.psych&&psychSaved!==S.psych.blob&&S.psych.blob&&S.psych.blob.size<=LAZYZ.lim){await DB.set('psych',{name:S.psych.name,blob:S.psych.blob});psychSaved=S.psych.blob}
   lastSig=sig;S.saved={name,savedAt:Date.now()};setStat('Guardado ✓ '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}));
@@ -6398,14 +6405,92 @@ async function modInfo(file){
  const auth=Array.isArray(meta.contributors)?meta.contributors.map(c=>c&&c.name).filter(Boolean).join(', '):String(meta.author||'');
  return{title:String(meta.title||'').trim(),desc:String(meta.description||'').trim(),ver:String(meta.mod_version||''),author:auth,icon,songs,chars:uniq(/(^|\/)data\/characters\/[^\/]+\.json$/),stages:uniq(/(^|\/)data\/stages\/[^\/]+\.json$/)};
 }
-/* carga un mod de la lista; si ya lo editaste, sigue con tus cambios */
-async function loadModZip(m){
- const id='mod-'+m.id;
- let blob=await DB.get('lib:'+id).catch(()=>null);
+/* ---- varios mods encendidos: se juntan como en FNF. Si dos traen el mismo archivo, manda el de arriba ---- */
+const claveDe=on=>on.length>1?'fus:'+on.map(m=>m.id).join(','):'mod-'+on[0].id;
+function raizMod(zip){
+ const n=Object.keys(zip.files).filter(p=>!zip.files[p].dir&&!p.startsWith('__MACOSX'));
+ const meta=n.filter(p=>/(^|\/)_polymod_meta\.json$/.test(p)).sort((a,b)=>a.split('/').length-b.split('/').length)[0];
+ if(meta)return meta.slice(0,-'_polymod_meta.json'.length);
+ return n.map(p=>p.match(/^((?:[^\/]+\/)*?)(?:data|shared|images|songs|scripts|_append|_merge)\//)).filter(Boolean).map(m=>m[1]).sort((a,b)=>a.length-b.length)[0]||'';
+}
+/* partes: [{mid,nombre,zip}] de arriba hacia abajo. No descomprime nada: cada archivo se lee de su mod */
+function unirMods(partes){
+ const L=LAZYZ.Lazy.prototype,z=new LAZYZ.Lazy(null,new Map()),entrada=n=>({name:n,dir:false,async:t=>z._get(n,t)});
+ z.src=new Map();z.__fus={mods:partes,zips:{},pre:{}};
+ z._get=async function(n,t){
+  if(this.ov.has(n))return L._get.call(this,n,t);
+  const s=this.src.get(n);if(!s)throw Error('no está '+n);
+  return s.z.file(s.ruta).async(t==='text'?'string':t);
+ };
+ z.file=function(n,data){const r=L.file.call(this,n,data);if(data!==undefined&&typeof n==='string')this.files[n]=entrada(n);return r};
+ for(const p of partes){
+  const pre=raizMod(p.zip);z.__fus.zips[p.mid]=p.zip;z.__fus.pre[p.mid]=pre;
+  for(const ruta of Object.keys(p.zip.files)){
+   if(p.zip.files[ruta].dir||ruta.startsWith('__MACOSX'))continue;
+   const n=pre&&ruta.startsWith(pre)?ruta.slice(pre.length):ruta;
+   if(z.files[n])continue;
+   z.files[n]=entrada(n);z.src.set(n,{z:p.zip,ruta,mid:p.mid});
+  }
+ }
+ return z;
+}
+/* cada cambio vuelve a su mod; lo nuevo va al de arriba. El resultado fusionado nunca se guarda como un mod */
+async function guardarFusion(z){
+ const F=z.__fus,top=F.mods[0].mid,porMod=new Map();
+ const anota=(mid,o)=>{if(!porMod.has(mid))porMod.set(mid,[]);porMod.get(mid).push(o)};
+ for(const[n,d]of z.ov){const s=z.src.get(n),mid=s?s.mid:top;anota(mid,{n,d,ruta:s?s.ruta:F.pre[top]+n})}
+ for(const[n,s]of z.src)if(!z.files[n])anota(s.mid,{n,ruta:s.ruta});
+ for(const[mid,ops]of porMod){
+  const dest=F.zips[mid];
+  for(const o of ops)o.d===undefined?dest.remove(o.ruta):dest.file(o.ruta,o.d,{createFolders:false});
+  await DB.set('lib:mod-'+mid,await dest.generateAsync({type:'blob',compression:'STORE'}));
+  for(const o of ops){
+   if(o.d===undefined){if(!z.files[o.n])z.src.delete(o.n)}
+   else{z.src.set(o.n,{z:dest,ruta:o.ruta,mid});if(z.ov.get(o.n)===o.d)z.ov.delete(o.n)}
+  }
+ }
+}
+async function blobDeMod(m){
+ let blob=await DB.get('lib:mod-'+m.id).catch(()=>null);
  if(!blob){const p=await DB.get('project').catch(()=>null);if(p&&p.name===m.file&&!String(p.id||'').startsWith('mod-'))blob=p.blob}
  const edited=!!blob;
  if(!blob)blob=await DB.get('modzip:'+m.id);
- if(!blob)throw Error('no encontré el archivo guardado');
+ if(!blob)throw Error('no encontré el archivo guardado de '+m.file);
+ return{blob,edited};
+}
+async function cargarActivos(on){
+ if(on.length<2)return loadModZip(on[0]);
+ const partes=[];
+ for(const m of on){const{blob}=await blobDeMod(m);partes.push({mid:m.id,nombre:m.title||m.file.replace(/\.zip$/i,''),zip:await JSZip.loadAsync(blob)})}
+ const z=unirMods(partes);z.__vsid=claveDe(on);
+ await openZip(z,'mods-fusionados.zip','files');MODS.act=null;
+}
+/* un mod creado desde Mis charts entra a Mods, encendido */
+async function altaMod(zip,name){
+ const id=Math.random().toString(36).slice(2,10),f=new File([await zip.generateAsync({type:'blob'})],name,{type:'application/zip'});
+ const info=await modInfo(f);await DB.set('modzip:'+id,f);
+ MODS.list.push(Object.assign({id,file:name,size:f.size,on:true},info));MODS.sel=id;zip.__vsid='mod-'+id;await saveModsList();
+}
+/* lo creado o abierto antes (fuera de Mods) pasa a la lista para que no se pierda */
+async function adoptarViejos(){
+ const lib=(await DB.get('lib'))||[];let cambios=false;
+ for(const e of lib){
+  if(/^(mod-|fus:)/.test(e.id))continue;
+  try{
+   const blob=await DB.get('lib:'+e.id);if(!blob)continue;
+   const id=e.id,f=new File([blob],e.name,{type:'application/zip'}),info=await modInfo(f);
+   await DB.set('modzip:'+id,f);
+   if(!MODS.list.some(m=>m.id===id))MODS.list.push(Object.assign({id,file:e.name,size:f.size,on:false},info));
+   await DB.set('modslist',MODS.list);
+   const p=await DB.get('project');if(p&&p.id===id)await DB.set('project',{...p,id:'mod-'+id});
+   await DB.del('lib:'+id);e.id='mod-'+id;cambios=true;
+  }catch(err){console.warn('no se pudo pasar a Mods',e.name,err)}
+ }
+ if(cambios)await DB.set('lib',lib);
+}
+/* carga un mod de la lista; si ya lo editaste, sigue con tus cambios */
+async function loadModZip(m){
+ const id='mod-'+m.id,{blob,edited}=await blobDeMod(m);
  const zip=await JSZip.loadAsync(blob);zip.__vsid=id;zip.__vskeep=edited;
  await openZip(zip,m.file,'files');MODS.act=m.id;
 }
@@ -6414,9 +6499,10 @@ async function activarMod(){
  if(document.readyState==='loading')await new Promise(r=>addEventListener('DOMContentLoaded',r,{once:true}));
  await loadModsList();
  await window.__migrar?.();
+ await adoptarViejos().catch(e=>console.warn(e));
  if(S.mod)return;
- const m=MODS.list.find(x=>x.on);
- if(m){MODS.busy='Cargando «'+(m.title||m.file)+'»…';side();try{await loadModZip(m)}finally{MODS.busy=''}}
+ const on=MODS.list.filter(x=>x.on);
+ if(on.length){MODS.busy=on.length>1?'Fusionando '+on.length+' mods…':'Cargando «'+(on[0].title||on[0].file)+'»…';side();try{await cargarActivos(on)}finally{MODS.busy=''}}
  else{
   const p=await DB.get('project');if(!p||!p.blob)return;
   const zip=await JSZip.loadAsync(p.blob);zip.__vsid=p.id;zip.__vskeep=!!(await DB.get('lib:'+p.id));
@@ -6426,16 +6512,19 @@ async function activarMod(){
  lastSig=sigNow()+'|'+JSON.stringify(portState()).length;side();
 }
 async function modsChange(fn){
+ if(MODS.lock)return;MODS.lock=true;
  const before=JSON.parse(JSON.stringify(MODS.list));
- fn();
- const m=MODS.list.find(x=>x.on);
- if(m&&S.mod?.__vsid!=='mod-'+m.id){
-  if(window.__guardar&&!(await window.__guardar())){MODS.list=before;side();return}
-  MODS.busy='Cargando «'+(m.title||m.file)+'»…';side();
-  try{await loadModZip(m)}catch(e){alert('No se pudo cargar: '+e.message);MODS.list=before}
-  MODS.busy='';
- }
- saveModsList();side();
+ try{
+  fn();
+  const on=MODS.list.filter(x=>x.on);
+  if(on.length&&S.mod?.__vsid!==claveDe(on)){
+   if(window.__guardar&&!(await window.__guardar())){MODS.list=before;return}
+   MODS.busy=on.length>1?'Fusionando '+on.length+' mods…':'Cargando «'+(on[0].title||on[0].file)+'»…';side();
+   try{await cargarActivos(on)}catch(e){alert('No se pudo cargar: '+e.message);MODS.list=before}
+   MODS.busy='';
+  }
+  await saveModsList();
+ }finally{MODS.lock=false;side()}
 }
 async function addMods(files){
  if(!files.length)return;
@@ -6460,6 +6549,23 @@ async function delMod(m){
  await DB.del('modzip:'+m.id).catch(()=>{});
  await modsChange(()=>{MODS.list=MODS.list.filter(x=>x.id!==m.id);if(MODS.act===m.id)MODS.act=null;MODS.sel=MODS.list[0]?MODS.list[0].id:null});
 }
+/* interruptor del mod: una palanca dibujada */
+function palanca(on){
+ const k=on?72:28,tinta='#17101f';
+ return'<svg viewBox="0 0 100 66" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">'
+ +'<path d="M10 41q1-8 10-8l61-2q11 0 11 9l-1 14q-1 8-10 8l-62 1q-10 0-10-9z" fill="#0b0718" opacity=".6"/>'
+ +'<path d="M7 38q1-8 10-8l61-2q11 0 11 9l-1 14q-1 8-10 8l-62 1q-10 0-10-9z" fill="'+(on?'#ffd45c':'#9a93b8')+'" stroke="'+tinta+'" stroke-width="3.5"/>'
+ +'<path d="M13 37q3-2 8-2l20-1" fill="none" stroke="#fff" stroke-width="2.5" opacity=".7"/>'
+ +'<path d="M36 37q13-4 27-1q3 4-1 7q-13 3-25 1q-4-3-1-7z" fill="'+tinta+'"/>'
+ +'<path d="M50 40L'+k+' 17" fill="none" stroke="'+tinta+'" stroke-width="11"/>'
+ +'<path d="M50 40L'+k+' 17" fill="none" stroke="#e9e6f5" stroke-width="4.5"/>'
+ +'<circle cx="'+k+'" cy="16" r="11.5" fill="'+(on?'#4fe07a':'#ff5470')+'" stroke="'+tinta+'" stroke-width="3.5"/>'
+ +'<path d="M'+(k-6)+' 13q2-5 8-5" fill="none" stroke="#fff" stroke-width="3"/>'
+ +(on?'<path d="M89 8l6-4M90 18h7M57 6l-5-3" fill="none" stroke="#ffe45c" stroke-width="3.5"/>':'')
+ +'<text x="'+(on?26:72)+'" y="54" text-anchor="middle" font-family="Arial Black,Impact,sans-serif" font-weight="900" font-style="italic" font-size="13" fill="'+tinta+'">'+(on?'ON':'OFF')+'</text>'
+ +'<circle cx="'+(on?78:22)+'" cy="'+(on?48:50)+'" r="3" fill="'+tinta+'"/>'
+ +'</svg>';
+}
 function renderMods(){
  const P=$('#createp');if(!P)return;const st=P.scrollTop;P.replaceChildren();
  const cur=MODS.list.find(m=>S.mod?.__vsid==='mod-'+m.id);MODS.act=cur?cur.id:null;
@@ -6470,7 +6576,7 @@ function renderMods(){
  for(const m of MODS.list)list.append(el('button',{className:'mm-row'+(m.id===MODS.sel?' sel':'')+(m.on?'':' off'),onclick:()=>{MODS.sel=m.id;renderMods()}},ico(m,'mm-i'),el('span',{textContent:nm(m)+(MODS.act===m.id?' ✎':'')})));
  const info=el('div',{className:'mm-info'});
  if(sel){
-  const meta=[sel.ver&&'Versión '+sel.ver,sel.author&&'Por '+sel.author,sel.on?(MODS.act===sel.id?'Activo · en edición':'Activo'):'Desactivado'].filter(Boolean).join(' · ');
+  const meta=[sel.ver&&'Versión '+sel.ver,sel.author&&'Por '+sel.author,sel.on?(S.mod?.__fus?'Activo · fusionado':MODS.act===sel.id?'Activo · en edición':'Activo'):'Desactivado'].filter(Boolean).join(' · ');
   const cont=[sel.songs&&sel.songs+(sel.songs>1?' canciones':' canción'),sel.chars&&sel.chars+(sel.chars>1?' personajes':' personaje'),sel.stages&&sel.stages+' stage'+(sel.stages>1?'s':'')].filter(Boolean).join(', ');
   info.append(el('div',{className:'mm-head'},ico(sel,'mm-i mm-big'),el('div',{},el('div',{className:'mm-t',textContent:nm(sel)}),el('small',{textContent:meta}))),
    el('p',{className:'mm-d',textContent:sel.desc||('Este mod no trae descripción.'+(cont?' Contiene '+cont+'.':''))}),
@@ -6480,10 +6586,12 @@ function renderMods(){
  const mv=to=>modsChange(()=>{const i=MODS.list.findIndex(m=>m.id===MODS.sel);if(i<0)return;const[m]=MODS.list.splice(i,1);MODS.list.splice(Math.max(0,Math.min(MODS.list.length,to(i))),0,m)});
  const ab=(t,label,f,c)=>{const b=el('button',{textContent:t,onclick:f,className:c||'',title:label});b.setAttribute('aria-label',label);return b};
  const bar=el('div',{className:'mm-bar'},ab('RELOAD','Agregar mods desde mis archivos',()=>pickMany('.zip',addMods),'rl'),
-  ab('⇈','Mover arriba del todo',()=>mv(()=>0)),ab('▲','Subir',()=>mv(i=>i-1)),ab('▼','Bajar',()=>mv(i=>i+1)),
-  ab('⏻',sel&&sel.on?'Desactivar mod':'Activar mod',()=>sel&&modsChange(()=>{const m=MODS.list.find(x=>x.id===sel.id);if(m)m.on=!m.on}),sel&&sel.on?'pw on':'pw'));
+  ab('⇈','Mover arriba del todo',()=>mv(()=>0)),ab('▲','Subir',()=>mv(i=>i-1)),ab('▼','Bajar',()=>mv(i=>i+1)));
+ const lev=ab('',sel&&sel.on?'Desactivar mod':'Activar mod',()=>sel&&modsChange(()=>{const m=MODS.list.find(x=>x.id===sel.id);if(m)m.on=!m.on}),'lev');
+ lev.innerHTML=palanca(!!(sel&&sel.on));lev.disabled=!sel;bar.append(lev);
  const top=[];
  if(MODS.busy)top.push(el('div',{className:'mm-busy',textContent:MODS.busy}));
+ else if(S.mod?.__fus)top.push(el('small',{textContent:'Fusionados '+S.mod.__fus.mods.length+' mods. Si dos traen el mismo archivo, manda el de arriba.'}));
  else if(S.mod&&!MODS.act)top.push(el('small',{textContent:'Mod en edición fuera de la lista: '+S.modName}));
  P.append(el('div',{className:'mm'},...top,el('div',{className:'mm-main'},list,info),bar));
  P.scrollTop=st;
@@ -6736,6 +6844,10 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
 .el-ext{position:absolute;top:6px;right:6px;z-index:1;font:800 9px system-ui,sans-serif;text-transform:uppercase;background:#0b0718cc;border-radius:7px;padding:3px 6px}
 #elegir .el-t.on{border-color:#ffe45c;box-shadow:0 0 0 4px #ffe45c}
 .el-t.on::after{content:"✓";position:absolute;top:6px;left:6px;width:26px;height:26px;border-radius:50%;background:#ffe45c;color:#160f28;font:900 17px/26px system-ui,sans-serif;text-align:center}
+.el-h{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:8px 0 0;color:#ffe45c;font:900 italic 14px 'Arial Black',Impact,sans-serif;text-transform:uppercase}
+.el-h::after{content:"";flex:1;height:3px;border-radius:3px;background:linear-gradient(90deg,#ffe45c66,transparent)}
+.el-grid.multi .el-t::after{content:"";position:absolute;top:6px;left:6px;width:26px;height:26px;box-sizing:border-box;border-radius:50%;border:3px solid #fff;background:#0b071899}
+.el-grid.multi .el-t.on::after{content:"✓";border:0;background:#ffe45c;color:#160f28;font:900 17px/26px system-ui,sans-serif;text-align:center}
 .el-msg{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;text-align:center;color:#bdb3e0;font-size:14px}
 .el-msg svg{width:80px;height:96px}
 #elegir .el-go{border:0;border-radius:999px;background:#24d8ee;color:#10202a;font:900 15px system-ui,sans-serif;padding:12px 24px}
@@ -6755,6 +6867,8 @@ function show(input){
  const page=mk('div'),grid=mk('div','el-grid'),search=mk('input');page.id='elegir';
  const prev=window.__closePreview;
  const reload=()=>{files=null;draw()};
+ grid.classList.toggle('multi',!!input.multiple);
+ const grupo=t=>{const d=new Date(),hoy=new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime();return t>=hoy?'Hoy':t>=hoy-864e5?'Ayer':t>=hoy-6*864e5?'Esta semana':t>=new Date(d.getFullYear(),d.getMonth(),1).getTime()?'Este mes':'Más antiguos'};
  const close=()=>{removeEventListener('vsn-volver',reload);window.__closePreview=prev;page.remove()};
  window.__closePreview=()=>{close();return true};
  const send=async list=>{close();try{if(list.some(f=>f.size>5e6))alert('Leyendo el archivo…');give(input,await Promise.all(list.map(real)))}catch(e){alert(e.message)}};
@@ -6786,14 +6900,14 @@ function show(input){
   else{
    if(!files)try{files=descargas()}catch(e){files=[]}
    const q=search.value.toLowerCase(),list=files.filter(f=>fits(f,acc)&&f.name.toLowerCase().includes(q)).sort((a,b)=>b.lastModified-a.lastModified);
-   grid.append(...list.slice(0,limit).map(fileTile));
+   let g='';list.slice(0,limit).forEach((f,i)=>{const n=grupo(f.lastModified);if(n!==g){g=n;grid.append(mk('div','el-h',n))}grid.append(fileTile(f,i))});
    if(list.length>limit)grid.append(mk('div','el-msg',boton('el-go','Ver más ('+(list.length-limit)+')',()=>{limit+=120;draw()})));
    if(!list.length)grid.append(message(q?'Nada con ese nombre.':'No hay archivos de este tipo en tus Descargas.'));
   }
   foot();
  }
  search.placeholder='Buscar…';search.oninput=()=>{limit=120;draw()};
- page.append(mk('div','el-top',boton('el-back','‹',close),mk('h2','',title,mk('small','',A?'Descargas de tu celular':'')),search),grid,use);
+ page.append(mk('div','el-top',boton('el-back','‹',close),mk('h2','',title,mk('small','',A?(input.multiple?'Toca los que quieras elegir':'Toca uno para elegirlo')+' · lo más nuevo primero':'')),search),grid,use);
  document.body.append(page);addEventListener('vsn-volver',reload);draw();
 }
 HTMLInputElement.prototype.click=function(){
@@ -8378,6 +8492,7 @@ b.onclick=()=>setView('shaders');
   cur.onclick=()=>{const it=items[i],isPlay=it.b.id==='play',resume=isPlay&&P&&P.state==='pause';
    if(isPlay&&!resume){if(!S.mod){hint.textContent='Load a mod first (Files).';return}if(!S.songs.length){hint.textContent='This ZIP has no songs with a chart.';return}}
    if(!isPlay&&P)quitPlay();
+   if(it.b.dataset.v==='chart'&&window.__home){wipe(()=>window.__home());return}
    fromHome=false;Music.stop();hideSide();wipe(()=>{m.classList.remove('show');it.b.click()})};
   const prev=el('button',{className:'fprev',type:'button',textContent:'‹',onclick:()=>step(-1)});
   const nextb=el('button',{className:'fnext',type:'button',textContent:'›',onclick:()=>step(1)});
@@ -8386,7 +8501,7 @@ b.onclick=()=>setView('shaders');
  }
  const sides=[mute,mgear,mcol],hideSide=()=>sides.forEach(b=>b.classList.remove('show'));
  const menu=()=>{build();m.classList.add('show');sides.forEach(b=>b.classList.add('show'));Music.start()};
- t.onclick=()=>{Music.start();wipe(()=>{t.style.display='none';document.body.classList.remove('ontitle');menu();window.__home?.()})};
+ t.onclick=()=>{Music.start();wipe(()=>{t.style.display='none';document.body.classList.remove('ontitle');menu()})};
  const toTitle=()=>wipe(()=>{m.classList.remove('show');hideSide();t.style.display='';document.body.classList.add('ontitle')});
  /* al salir de un editor: el juego se pausa (se puede reanudar) y la canción se detiene */
  const stopForExit=()=>{try{playMenu.token++;msShow('Off')}catch(e){}
@@ -9620,6 +9735,9 @@ document.head.append(mk('style',{textContent:`
 .c70acts{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
 .c70ev .c70acts button{border:2px solid #4a3d80;border-radius:10px;background:#221a3d;color:#fff;font:700 12px system-ui,sans-serif;padding:8px 4px}
 .c70ev .c70acts button.del{border-color:#e8435f;color:#ff8da1}
+.c70top .c70back{flex:none;width:42px;height:42px;padding:0 0 4px;border-radius:14px;border:2px solid #514b6d;background:#1c1a27;color:#fff;font-size:26px}
+.c70top h2{flex:1;min-width:0;text-align:left}
+.c70top h2 small{display:block;font:700 11px system-ui,sans-serif;font-style:normal;color:#bdb3e0;text-transform:none;text-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (prefers-reduced-motion:reduce){.c70card{animation:none}}
 `}));
 
@@ -9660,7 +9778,7 @@ async function migrate(){
 async function saveCurrent(){
  if(!S.mod)return true;
  while(saving)await sleep(100);
- if(!(S.dirty.size+S.added.size))return true;
+ if(!(S.dirty.size+S.added.size+(S.mod.__fus?S.mod.ov.size:0)))return true;
  if(!SET.auto&&!(await askOk('¿Guardar los cambios de '+S.modName+' y abrir el otro?')))return false;
  if((await autosave(true))!==false)return true;
  return askOk('No se pudo guardar '+S.modName+'. ¿Abrir otro igual y perder los cambios?');
@@ -9669,10 +9787,9 @@ async function saveCurrent(){
 /* ---------- pantalla ---------- */
 const box=mk('div',{id:'c70home',hidden:true});
 document.body.append(box);
-$('#fmenu').append(mk('button',{type:'button',id:'c70open',textContent:'♫ Mis charts',onclick:()=>show()}));
-let token=0,busy=false,todos=false;
+let token=0,busy=false;
 const hide=()=>{box.hidden=true};
-function show(){todos=false;box.hidden=false;render()}
+function show(){box.hidden=false;render()}
 window.__home=show;window.__guardar=saveCurrent;window.__migrar=migrate;
 
 const guard=fn=>async(...a)=>{if(busy)return;busy=true;try{await fn(...a)}catch(e){alert('Error: '+(e&&e.message||e))}finally{busy=false}};
@@ -9714,29 +9831,11 @@ const newChart=guard(async aqui=>{
  z.file('_polymod_meta.json',JSON.stringify({title:name,description:'Mod creado con Editores V-Slice',contributors:[{name:'Yo'}],homepage:'',api_version:'0.8.0',mod_version:'1.0.0',license:'Apache-2.0'},null,2));
  z.file(base+'-chart.json',JSON.stringify(newChartData('normal',1),null,2));
  z.file(base+'-metadata.json',JSON.stringify(newMetaData(id,{name,bpm}),null,2));
- z.__vsid=newId();z.__vskeep=true;
+ await altaMod(z,id+'.zip');z.__vskeep=true;
  await openZip(z,id+'.zip','create');
  await autosave(true);
  enter(S.songs[0],true);
 });
-const openFile=()=>pickFile('.zip',async f=>{
- if(!(await saveCurrent()))return;
- await loadMod(f);S.mod.__vskeep=true;
- await autosave(true);render();
- if(!S.songs.length)alert('Ese ZIP no tiene charts de V-Slice.');
-});
-const remove=guard(async entry=>{
- const n=entry.songs.length;
- if(!(await askOk('¿Borrar “'+entry.name+'” de Mis charts?'+(n>1?' Se borran sus '+n+' canciones.':'')+' No se puede deshacer.')))return;
- while(saving)await sleep(100);
- await DB.del('lib:'+entry.id);
- await DB.set('lib',(await libList()).filter(x=>x.id!==entry.id));
- const p=await DB.get('project');
- if(p&&p.id===entry.id){await DB.del('project');S.saved=null}
- if(S.mod&&S.mod.__vsid===entry.id)S.mod.__vsgone=true;
- render();
-});
-
 function skyline(s){
  const max=Math.max(1,...s.p,...s.o);let r='';
  for(let i=0;i<32;i++){const a=Math.max(1.5,(s.p[i]||0)/max*25),b=Math.max(1.5,(s.o[i]||0)/max*25),x=i*6+1;
@@ -9748,40 +9847,32 @@ function card(entry,s,i){
  const c=mk('div',{className:'c70card'});c.style.setProperty('--c','hsl('+hue+' 85% 65%)');c.style.animationDelay=Math.min(i,10)*35+'ms';
  const go=mk('button',{type:'button',className:'c70go',onclick:()=>openChart(entry,s,c)});
  go.innerHTML=skyline(s);
- go.append(mk('b',{textContent:s.title}),mk('small',{textContent:(s.bpm?s.bpm+' BPM · ':'')+s.notes+' notas · '+entry.name.replace(/\.zip$/i,'')}));
+ go.append(mk('b',{textContent:s.title}),mk('small',{textContent:(s.bpm?s.bpm+' BPM · ':'')+s.notes+' notas · '+(S.mod?.__fus?S.mod.__fus.mods.find(p=>p.mid===S.mod.src.get(s.path)?.mid)?.nombre||'':entry.name.replace(/\.zip$/i,''))}));
  c.append(go,mk('div',{className:'c70foot'},...s.diffs.slice(0,3).map(d=>mk('i',{textContent:d})),
-  mk('span',{textContent:entry.savedAt?fmtTime(entry.savedAt):''}),...(entry.saved?[mk('button',{type:'button',textContent:'✕',title:'Borrar',onclick:()=>remove(entry)})]:[])));
+  mk('span',{textContent:entry.savedAt?fmtTime(entry.savedAt):''})));
  return c;
 }
 async function render(){
- const my=++token,list=mk('div',{className:'c70list'},mk('small',{textContent:'Cargando tu mod…'}));
- const top=mk('div',{className:'c70top'},mk('h2',{textContent:'Mis charts'}),
-  mk('button',{type:'button',textContent:'Abrir ZIP',onclick:openFile}),
-  mk('button',{type:'button',className:'go',textContent:'Editores ›',onclick:hide}));
+ const my=++token,list=mk('div',{className:'c70list'},mk('small',{textContent:'Cargando tu mod…'})),sub=mk('small');
+ const top=mk('div',{className:'c70top'},mk('button',{type:'button',className:'c70back',textContent:'‹',onclick:hide}),mk('h2',{},'Mis charts',sub));
  box.replaceChildren(top,list);
  try{
   await window.__inicio;
   while(saving)await sleep(120);
   await migrate();
-  const lib=(await libList()).map(e=>({...e,saved:true}));
-  let cur=null;
+  const songs=[];let entry=null;
   if(S.mod){
    S.mod.__vsid||=newId();
-   const songs=[];for(const o of S.songs)songs.push(await summary(S.mod,o));
-   const old=lib.find(e=>e.id===S.mod.__vsid);
-   cur={id:S.mod.__vsid,name:S.modName,savedAt:old?.savedAt,saved:!!old,songs};
+   for(const o of S.songs)songs.push(await summary(S.mod,o));
+   const old=(await libList()).find(e=>e.id===S.mod.__vsid);
+   entry={id:S.mod.__vsid,name:S.modName,savedAt:old?.savedAt,songs};
   }
   if(my!==token)return;
-  const solo=!!cur&&!todos;
-  if(cur){
-   const tab=(text,on,val)=>mk('button',{type:'button',className:on?'on':'',textContent:text,onclick:()=>{todos=val;render()}});
-   top.querySelector('h2').after(tab(cur.name.replace(/\.zip$/i,''),solo,false),tab('Todos',!solo,true));
-  }
-  const entries=solo?[cur]:cur&&!cur.saved?[cur,...lib]:lib;
-  const plus=mk('button',{type:'button',className:'c70new',onclick:()=>newChart(solo)},mk('em',{textContent:'+'}),mk('span',{textContent:solo?'Nuevo chart':'Nuevo mod con chart'}));
-  let i=0;const cards=entries.flatMap(e=>e.songs.map(s=>card(e,s,i++)));
-  list.replaceChildren(plus,...cards);
-  if(!cards.length){const empty=mk('div',{className:'c70empty'});empty.innerHTML=window.__art?.MASCOT||'';empty.append(mk('span',{textContent:solo?'Este mod aún no tiene charts.':'Aún no hay charts guardados.'}));list.append(empty)}
+  const F=S.mod?.__fus;
+  sub.textContent=!entry?'':F?'Fusión: '+F.mods.map(p=>p.nombre).join(' + '):entry.name.replace(/\.zip$/i,'');
+  const plus=mk('button',{type:'button',className:'c70new',onclick:()=>newChart(!!S.mod)},mk('em',{textContent:'+'}),mk('span',{textContent:entry?'Nuevo chart':'Nuevo mod con chart'}));
+  list.replaceChildren(plus,...songs.map((s,i)=>card(entry,s,i)));
+  if(!songs.length){const empty=mk('div',{className:'c70empty'});empty.innerHTML=window.__art?.MASCOT||'';empty.append(mk('span',{textContent:entry?'Este mod aún no tiene charts.':'No hay ningún mod activo. Enciende uno en Mods o crea uno aquí.'}));list.append(empty)}
  }catch(e){if(my===token)list.replaceChildren(mk('small',{textContent:'No se pudieron leer tus charts: '+(e&&e.message||e)}))}
 }
 const back=window.__closePreview;
