@@ -6398,15 +6398,41 @@ async function modInfo(file){
  const auth=Array.isArray(meta.contributors)?meta.contributors.map(c=>c&&c.name).filter(Boolean).join(', '):String(meta.author||'');
  return{title:String(meta.title||'').trim(),desc:String(meta.description||'').trim(),ver:String(meta.mod_version||''),author:auth,icon,songs,chars:uniq(/(^|\/)data\/characters\/[^\/]+\.json$/),stages:uniq(/(^|\/)data\/stages\/[^\/]+\.json$/)};
 }
+/* carga un mod de la lista; si ya lo editaste, sigue con tus cambios */
+async function loadModZip(m){
+ const id='mod-'+m.id;
+ let blob=await DB.get('lib:'+id).catch(()=>null);
+ if(!blob){const p=await DB.get('project').catch(()=>null);if(p&&p.name===m.file&&!String(p.id||'').startsWith('mod-'))blob=p.blob}
+ const edited=!!blob;
+ if(!blob)blob=await DB.get('modzip:'+m.id);
+ if(!blob)throw Error('no encontré el archivo guardado');
+ const zip=await JSZip.loadAsync(blob);zip.__vsid=id;zip.__vskeep=edited;
+ await openZip(zip,m.file,'files');MODS.act=m.id;
+}
+/* al abrir la app: el mod activado; si no hay, lo último que abriste o creaste */
+async function activarMod(){
+ if(document.readyState==='loading')await new Promise(r=>addEventListener('DOMContentLoaded',r,{once:true}));
+ await loadModsList();
+ await window.__migrar?.();
+ if(S.mod)return;
+ const m=MODS.list.find(x=>x.on);
+ if(m){MODS.busy='Cargando «'+(m.title||m.file)+'»…';side();try{await loadModZip(m)}finally{MODS.busy=''}}
+ else{
+  const p=await DB.get('project');if(!p||!p.blob)return;
+  const zip=await JSZip.loadAsync(p.blob);zip.__vsid=p.id;zip.__vskeep=!!(await DB.get('lib:'+p.id));
+  await openZip(zip,p.name,'files');
+ }
+ /* cargar no es cambiar: no se vuelve a guardar hasta que edites */
+ lastSig=sigNow()+'|'+JSON.stringify(portState()).length;side();
+}
 async function modsChange(fn){
  const before=JSON.parse(JSON.stringify(MODS.list));
  fn();
  const m=MODS.list.find(x=>x.on);
- if(m&&MODS.act!==m.id){
-  if(S.mod&&S.dirty.size+S.added.size&&!(await askOk('Se perderán los cambios no exportados. ¿Cambiar el mod en edición?'))){MODS.list=before;side();return}
+ if(m&&S.mod?.__vsid!=='mod-'+m.id){
+  if(window.__guardar&&!(await window.__guardar())){MODS.list=before;side();return}
   MODS.busy='Cargando «'+(m.title||m.file)+'»…';side();
-  try{const f=await DB.get('modzip:'+m.id);if(!f)throw Error('no encontré el archivo guardado');const zip=await JSZip.loadAsync(f);await openZip(zip,m.file,'files');MODS.act=m.id}
-  catch(e){alert('No se pudo cargar: '+e.message);MODS.list=before}
+  try{await loadModZip(m)}catch(e){alert('No se pudo cargar: '+e.message);MODS.list=before}
   MODS.busy='';
  }
  saveModsList();side();
@@ -6436,6 +6462,7 @@ async function delMod(m){
 }
 function renderMods(){
  const P=$('#createp');if(!P)return;const st=P.scrollTop;P.replaceChildren();
+ const cur=MODS.list.find(m=>S.mod?.__vsid==='mod-'+m.id);MODS.act=cur?cur.id:null;
  const sel=MODS.list.find(m=>m.id===MODS.sel)||null,nm=m=>m.title||m.file.replace(/\.zip$/i,'');
  const ico=(m,c)=>m.icon?el('img',{src:m.icon,className:c,alt:''}):el('div',{className:c+' q',textContent:'?'});
  const list=el('div',{className:'mm-list'});
@@ -6464,7 +6491,7 @@ function renderMods(){
 
 findSongs();side();requestAnimationFrame(loop);
 
-setView('files');loadModsList();
+setView('files');window.__inicio=activarMod().catch(e=>alert('No se pudo cargar tu mod: '+e.message));
 </script><style id="app-icons-css">.ic{width:1.3em;height:1.3em;vertical-align:-.3em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}.ic.s{fill:currentColor}</style>
 <script id="app-icons">
 (()=>{
@@ -6668,88 +6695,109 @@ Room.bin=relay.onBin;
 })();
 </script>
 <script>
-/* ---- Archivos propios (punto 4) ---- */
+/* ---- Elegir archivos: pantalla propia con las Descargas del celular (APK) ---- */
 (()=>{
 const native=HTMLInputElement.prototype.click;
-let db;
-const open=()=>db||(db=new Promise((ok,no)=>{const r=indexedDB.open('vsn41-library',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}));
-const tx=async(mode,fn)=>{const d=await open();return new Promise((ok,no)=>{const t=d.transaction('f',mode),q=fn(t.objectStore('f'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)})};
-const fits=(f,acc)=>!acc||acc.split(',').some(a=>{a=a.trim().toLowerCase();if(!a)return false;if(a[0]==='.')return f.name.toLowerCase().endsWith(a);if(a.endsWith('/*'))return f.type.startsWith(a.slice(0,-1));return f.type===a});
-const mk=(tag,css,text)=>{const e=document.createElement(tag);e.style.cssText=css||'';if(text)e.textContent=text;return e};
-const B='padding:8px 12px;border:1px solid #555;border-radius:6px;background:#2a2a36;color:#fff';
+/* las copias que se guardaban antes en "Mis archivos" ya no se usan */
+try{indexedDB.deleteDatabase('vsn41-library');indexedDB.deleteDatabase('vsn41-folder')}catch(e){}
+const TIPOS={zip:'application/zip',ogg:'audio/ogg',mp3:'audio/mpeg',wav:'audio/wav',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',json:'application/json',xml:'text/xml',txt:'text/plain',mp4:'video/mp4'};
+const cel=()=>window.Android&&window.Android.listDownloads?window.Android:null;
+const url=(ruta,p)=>'https://app.local/'+ruta+'?p='+encodeURIComponent(p);
+const mk=(tag,cls,...kids)=>{const e=document.createElement(tag);if(cls)e.className=cls;e.append(...kids);return e};
+const boton=(cls,text,fn)=>{const b=mk('button',cls,text);b.type='button';b.onclick=fn;return b};
 const size=n=>n<1048576?Math.ceil(n/1024)+' KB':(n/1048576).toFixed(1)+' MB';
-let dirDb;
-const cfg=async(mode,fn)=>{dirDb=dirDb||new Promise((ok,no)=>{const r=indexedDB.open('vsn41-folder',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
- const d=await dirDb;return new Promise((ok,no)=>{const t=d.transaction('h',mode),q=fn(t.objectStore('h'));t.oncomplete=()=>ok(q.result);t.onerror=t.onabort=()=>no(t.error)})};
+const fits=(f,acc)=>!acc||acc.split(',').some(a=>{a=a.trim().toLowerCase();if(!a)return false;if(a[0]==='.')return f.name.toLowerCase().endsWith(a);if(a.endsWith('/*'))return f.type.startsWith(a.slice(0,-1));return f.type===a});
+const descargas=()=>JSON.parse(cel().listDownloads()).map(d=>{const name=d.p.split('/').pop();return{name,size:d.s,lastModified:d.m,type:TIPOS[name.split('.').pop().toLowerCase()]||'',path:d.p}});
+async function real(f){
+ const r=await fetch(url('dl',f.path));
+ if(!r.ok)throw Error('No pude leer '+f.name);
+ return new File([await r.blob()],f.name,{type:f.type,lastModified:f.lastModified});
+}
 function give(input,files){
  const dt=new DataTransfer();files.forEach(f=>dt.items.add(f));input.files=dt.files;
  input.dispatchEvent(new Event('change',{bubbles:true}));
 }
-/* dentro del APK: la carpeta Descargas del celular */
-const TIPOS={zip:'application/zip',ogg:'audio/ogg',mp3:'audio/mpeg',wav:'audio/wav',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',json:'application/json',xml:'text/xml',txt:'text/plain',mp4:'video/mp4'};
-const cel=()=>window.Android&&window.Android.listDownloads?window.Android:null;
-const descargas=()=>JSON.parse(cel().listDownloads()).map(d=>{const name=d.p.split('/').pop();return{name,size:d.s,lastModified:d.m,type:TIPOS[name.split('.').pop().toLowerCase()]||'',path:d.p}});
-async function real(f){
- if(!f.path)return f;
- const r=await fetch('https://app.local/dl?p='+encodeURIComponent(f.path));
- if(!r.ok)throw Error('No pude leer '+f.name);
- return new File([await r.blob()],f.name,{type:f.type,lastModified:f.lastModified});
-}
+document.head.append(Object.assign(document.createElement('style'),{textContent:`
+#elegir{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;background:radial-gradient(90% 70% at 0 0,#3a1c6b,transparent),radial-gradient(80% 60% at 100% 100%,#5a1650,transparent),#100c20;color:#fff;font-family:system-ui,sans-serif;animation:elin .25s ease-out}
+.el-top{display:flex;gap:10px;align-items:center;padding:10px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left))}
+#elegir .el-back{flex:none;width:42px;height:42px;border-radius:14px;border:2px solid #514b6d;background:#1c1a27;color:#fff;font-size:26px;padding:0 0 4px}
+.el-top h2{margin:0;flex:1;min-width:0;font:900 italic 20px 'Arial Black',Impact,sans-serif;text-transform:uppercase;text-shadow:3px 3px 0 #000}
+.el-top h2 small{display:block;font:700 11px system-ui,sans-serif;color:#bdb3e0;text-transform:none;text-shadow:none}
+.el-top input{width:min(200px,32vw);padding:9px 14px;border-radius:999px;border:2px solid #4a3d80;background:#181230;color:#fff}
+.el-grid{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px;align-content:start;padding:4px max(14px,env(safe-area-inset-right)) 90px max(14px,env(safe-area-inset-left))}
+#elegir .el-t{position:relative;aspect-ratio:1;min-width:0;width:100%;padding:0;border:3px solid hsl(var(--h) 85% 68% / .6);border-radius:22px;overflow:hidden;background:linear-gradient(150deg,hsl(var(--h) 72% 42%),hsl(calc(var(--h) + 55) 65% 15%));color:#fff;box-shadow:0 6px 0 #0008;animation:elpop .3s cubic-bezier(.34,1.5,.64,1) backwards}
+.el-art{position:absolute;inset:8px 8px 32px;display:grid;place-items:center}
+.el-art img{width:100%;height:100%;object-fit:contain;border-radius:12px}
+.el-art svg{width:100%;height:100%}
+#elegir .el-art *{animation:none!important}
+.el-info{position:absolute;left:0;right:0;bottom:0;padding:18px 9px 7px;background:linear-gradient(transparent,#0b0718f5 55%);text-align:left}
+.el-info b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.el-info small{display:block;font-size:10px;color:#bdb3e0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.el-ext{position:absolute;top:6px;right:6px;z-index:1;font:800 9px system-ui,sans-serif;text-transform:uppercase;background:#0b0718cc;border-radius:7px;padding:3px 6px}
+#elegir .el-t.on{border-color:#ffe45c;box-shadow:0 0 0 4px #ffe45c}
+.el-t.on::after{content:"✓";position:absolute;top:6px;left:6px;width:26px;height:26px;border-radius:50%;background:#ffe45c;color:#160f28;font:900 17px/26px system-ui,sans-serif;text-align:center}
+.el-msg{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;text-align:center;color:#bdb3e0;font-size:14px}
+.el-msg svg{width:80px;height:96px}
+#elegir .el-go{border:0;border-radius:999px;background:#24d8ee;color:#10202a;font:900 15px system-ui,sans-serif;padding:12px 24px}
+#elegir .el-use{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:16px;box-shadow:0 5px 0 #0008;background:#ffe45c}
+#elegir .el-use[hidden]{display:none}
+@keyframes elin{from{opacity:0;translate:40px 0}}
+@keyframes elpop{from{opacity:0;scale:.6}}
+`}));
 function show(input){
- const ov=mk('div','position:fixed;inset:0;z-index:99999;background:#000c;display:flex;align-items:center;justify-content:center');
- const box=mk('div','width:min(560px,94vw);max-height:90vh;display:flex;flex-direction:column;gap:8px;padding:12px;background:#181820;color:#fff;border-radius:10px');
- const list=mk('div','overflow:auto;flex:1;min-height:80px'),bar=mk('div','display:flex;gap:8px;flex-wrap:wrap');
- let dl=null;
- const volver=()=>{dl=null;render()};
- const sel=new Map(),close=()=>{removeEventListener('vsn-volver',volver);ov.remove()};
- const send=async fs=>{close();try{if(fs.some(f=>f.path&&f.size>5e6))alert('Leyendo el archivo…');give(input,await Promise.all(fs.map(real)))}catch(e){alert(e.message)}};const q=mk('input',B+';width:100%');q.placeholder='Buscar…';q.oninput=()=>render();
- const btn=(t,fn)=>{const b=mk('button',B,t);b.type='button';b.onclick=fn;return b};
- const imp=btn('Importar del teléfono',()=>{
-  const p=mk('input','display:none');p.type='file';p.accept=input.accept;p.multiple=true;
-  p.onchange=async()=>{const fs=[...p.files];p.remove();
-   try{for(const f of fs)await tx('readwrite',s=>s.put(f,f.name))}catch(e){alert('No se pudo guardar en la biblioteca, se usa sin guardar.');close();give(input,input.multiple?fs:fs.slice(0,1));return}
-   if(!input.multiple&&fs.length){close();give(input,fs.slice(0,1));return}
-   render()};
-  document.body.append(p);native.call(p);
- });
- const use=btn('Usar',()=>{if(sel.size)send([...sel.values()])});
- bar.append(imp,use,btn('Cancelar',close));(window.__vsnExtra||[]).slice().reverse().forEach(x=>bar.prepend(btn(x.t,()=>{close();x.fn()})));window.__vsnExtra=[];
- if(window.showDirectoryPicker)bar.prepend(btn('Elegir carpeta',async()=>{
-  try{const h=await window.showDirectoryPicker({mode:'read'});await cfg('readwrite',st=>st.put(h,'dir'));render()}
-  catch(e){if(e.name!=='AbortError')alert('No se pudo abrir la carpeta: '+e.message)}
- }));
- async function render(){
-  let all=[];try{all=await tx('readonly',s=>s.getAll())}catch(e){}
-  const inDir=new Set();let ask=null;
-  try{const h=window.showDirectoryPicker&&await cfg('readonly',st=>st.get('dir'));
-   if(h){if(await h.queryPermission({mode:'read'})==='granted'){const fs=[];for await(const e of h.values())if(e.kind==='file')fs.push(await e.getFile());fs.forEach(f=>inDir.add(f));all=fs.concat(all)}
-    else ask=btn('Permitir acceso a la carpeta '+h.name,async()=>{await h.requestPermission({mode:'read'});render()})}
-  }catch(e){}
-  if(cel()){
-   if(cel().canRead()){
-    try{dl=dl||descargas()}catch(e){dl=[]}
-    all=dl.concat(all.filter(f=>!dl.some(d=>d.name===f.name&&d.size===f.size)));dl.forEach(d=>inDir.add(d));
-   }else ask=btn('Permitir ver mis Descargas',()=>cel().askRead());
+ const extra=window.__vsnExtra||[];window.__vsnExtra=[];
+ const A=cel();
+ /* en la web el navegador no deja ver las carpetas: se abre su selector normal */
+ if(!A&&!extra.length)return native.call(input);
+ const acc=input.accept||'',sel=new Set();
+ const title=/zip/i.test(acc)?'Elige tu mod':/ogg|audio/i.test(acc)?'Elige tu música':/png|image/i.test(acc)?'Elige tu imagen':'Elige tu archivo';
+ let files=null,limit=120;
+ const page=mk('div'),grid=mk('div','el-grid'),search=mk('input');page.id='elegir';
+ const prev=window.__closePreview;
+ const reload=()=>{files=null;draw()};
+ const close=()=>{removeEventListener('vsn-volver',reload);window.__closePreview=prev;page.remove()};
+ window.__closePreview=()=>{close();return true};
+ const send=async list=>{close();try{if(list.some(f=>f.size>5e6))alert('Leyendo el archivo…');give(input,await Promise.all(list.map(real)))}catch(e){alert(e.message)}};
+ const use=boton('el-go el-use','',()=>send(files.filter(f=>sel.has(f.path))));
+ const foot=()=>{use.hidden=!sel.size;use.textContent='Usar '+sel.size};
+ const art=(box,kind)=>{box.innerHTML=window.__art?.ART?.[kind]||''};
+ const tile=(name,sub,label,kind,src,fn)=>{
+  const b=boton('el-t','',fn),a=mk('div','el-art');
+  b.style.setProperty('--h',[...name].reduce((n,c)=>(n*31+c.charCodeAt(0))%360,11));
+  if(src){const img=mk('img');img.loading='lazy';img.alt='';img.onerror=()=>art(a,kind);img.src=src;a.append(img)}else art(a,kind);
+  b.append(a,mk('span','el-ext',label),mk('div','el-info',mk('b','',name),mk('small','',sub)));
+  return b;
+ };
+ const fileTile=(f,i)=>{
+  const ext=f.name.split('.').pop().toLowerCase(),folder=f.path.includes('/')?f.path.slice(0,f.path.lastIndexOf('/'))+' · ':'';
+  const kind=ext==='zip'?'mods':f.type.startsWith('audio/')?'notes':ext==='json'?'chart':'star';
+  const b=tile(f.name.replace(/\.[^.]+$/,''),folder+size(f.size),ext,kind,ext==='zip'?url('icon',f.path):f.type.startsWith('image/')?url('dl',f.path):'',()=>{
+   if(!input.multiple)return send([f]);
+   sel.has(f.path)?sel.delete(f.path):sel.add(f.path);b.classList.toggle('on');foot();
+  });
+  b.classList.toggle('on',sel.has(f.path));b.style.animationDelay=Math.min(i,14)*25+'ms';
+  return b;
+ };
+ const message=(text,...kids)=>{const m=mk('div','el-msg');m.innerHTML=window.__art?.MASCOT||'';m.append(mk('span','',text),...kids);return m};
+ function draw(){
+  grid.replaceChildren(...extra.map(x=>tile(x.t.replace(/^\S+\s/,''),'Recibido','mod','port','',()=>{close();x.fn()})));
+  if(!A)grid.append(tile('Mi teléfono','Buscar el archivo','abrir','mods','',()=>{close();native.call(input)}));
+  else if(!A.canRead())grid.append(message('Para ver tus Descargas aquí, activa el permiso una sola vez.',boton('el-go','Permitir ver mis Descargas',()=>A.askRead())));
+  else{
+   if(!files)try{files=descargas()}catch(e){files=[]}
+   const q=search.value.toLowerCase(),list=files.filter(f=>fits(f,acc)&&f.name.toLowerCase().includes(q)).sort((a,b)=>b.lastModified-a.lastModified);
+   grid.append(...list.slice(0,limit).map(fileTile));
+   if(list.length>limit)grid.append(mk('div','el-msg',boton('el-go','Ver más ('+(list.length-limit)+')',()=>{limit+=120;draw()})));
+   if(!list.length)grid.append(message(q?'Nada con ese nombre.':'No hay archivos de este tipo en tus Descargas.'));
   }
-  all=all.filter(f=>fits(f,input.accept)&&f.name.toLowerCase().includes((q.value||'').toLowerCase()));all.sort((a,b)=>(b.lastModified||0)-(a.lastModified||0));sel.clear();list.textContent='';if(ask)list.append(ask);
-  if(!all.length&&!ask)list.append(mk('p','opacity:.7',cel()?'No encontré archivos de este tipo en Descargas.':'Toca «Elegir carpeta» y escoge donde guardas tus mods (si Chrome no deja usar Descargas, crea una carpeta «Mods» dentro). Si no aparece ese botón, usa «Importar del teléfono»: queda guardado aquí.'));
-  if(all.length>300)list.append(mk('p','opacity:.7','Hay '+all.length+' archivos: usa Buscar para ver el resto.'));
-  for(const f of all.slice(0,300)){
-   const row=mk('div','display:flex;gap:6px;margin:4px 0');
-   const b=btn(f.name+'  ·  '+size(f.size)+(f.path&&f.path.includes('/')?'  ·  '+f.path.slice(0,f.path.lastIndexOf('/')):''),()=>{
-    if(!input.multiple){send([f]);return}
-    if(sel.has(f)){sel.delete(f);b.style.background='#2a2a36'}else{sel.set(f,f);b.style.background='#4b4bd0'}
-   });
-   b.dataset.f='1';b.style.flex='1';b.style.textAlign='left';b.style.overflowWrap='anywhere';
-   row.append(b);
-   if(!inDir.has(f))row.append(btn('Borrar',async()=>{if((await askOk('¿Borrar '+f.name+' de la biblioteca?'))){await tx('readwrite',s=>s.delete(f.name));render()}}));
-   list.append(row);
-  }
+  foot();
  }
- box.append(mk('b','','Mis archivos'),q,list,bar);ov.append(box);document.body.append(ov);addEventListener('vsn-volver',volver);render();
+ search.placeholder='Buscar…';search.oninput=()=>{limit=120;draw()};
+ page.append(mk('div','el-top',boton('el-back','‹',close),mk('h2','',title,mk('small','',A?'Descargas de tu celular':'')),search),grid,use);
+ document.body.append(page);addEventListener('vsn-volver',reload);draw();
 }
 HTMLInputElement.prototype.click=function(){
- if(this.type!=='file'||this.webkitdirectory||!window.indexedDB)return native.call(this);
+ if(this.type!=='file'||this.webkitdirectory)return native.call(this);
  show(this);
 };
 })();
@@ -9358,14 +9406,7 @@ const d=s=>' style="animation-delay:'+s+'s"';
 const star=(x,y,r,c,s)=>'<path class="v-pulse"'+d(s||0)+' fill="'+(c||'#ffe45c')+'" stroke-width="3" d="M'+x+' '+(y-r)+'Q'+x+' '+y+' '+(x+r)+' '+y+'Q'+x+' '+y+' '+x+' '+(y+r)+'Q'+x+' '+y+' '+(x-r)+' '+y+'Q'+x+' '+y+' '+x+' '+(y-r)+'Z"/>';
 const note=(x,y,c,s)=>'<g class="v-float"'+d(s||0)+'><path d="M'+(x+9)+' '+y+'v-28q12 2 14 14" stroke-width="9"/><path d="M'+(x+9)+' '+y+'v-28q12 2 14 14" stroke="#fff" stroke-width="3"/><ellipse cx="'+x+'" cy="'+y+'" rx="10" ry="8" fill="'+c+'"/></g>';
 const eye=x=>'<circle cx="'+x+'" cy="58" r="10" fill="#1b1233" stroke="none"/><g class="v-spin"><circle cx="'+x+'" cy="58" r="7" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="4 7.5"/></g><circle cx="'+(x+3)+'" cy="55" r="2.5" fill="#fff" stroke="none"/>';
-const MASCOT=SV(
- '<path d="M18 56C18 6 102 6 102 56" stroke-width="15"/><path d="M18 56C18 6 102 6 102 56" stroke="#24d8ee" stroke-width="7"/>'+
- '<path d="M44 96v14h-9M76 96v14h9" stroke-width="11"/><path d="M44 96v14h-9M76 96v14h9" stroke="#c9b6ff" stroke-width="4"/><path d="M17 76q-12 4-11 19" stroke-width="11"/><path d="M17 76q-12 4-11 19" stroke="#c9b6ff" stroke-width="4"/>'+
- '<g class="v-wave"><path d="M102 80q17-3 14-25" stroke-width="11"/><path d="M102 80q17-3 14-25" stroke="#c9b6ff" stroke-width="4"/><circle cx="116" cy="52" r="5" fill="#fff"/></g>'+
- '<rect x="16" y="34" width="88" height="64" rx="15" fill="#a26bff"/><rect x="26" y="43" width="68" height="37" rx="9" fill="#fff3c4"/>'+
- '<g class="v-blink">'+eye(44)+eye(76)+'</g><path d="M52 71q8 10 16 0z" fill="#ff3fa4" stroke-width="3"/>'+
- '<path d="M36 98l6-12h36l6 12z" fill="#7c4fe0"/>'+
- '<rect x="8" y="45" width="15" height="30" rx="7" fill="#ff3fa4"/><rect x="97" y="45" width="15" height="30" rx="7" fill="#ff3fa4"/>','0 0 126 116');
+const MASCOT="<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"24 16 60 72\" overflow=\"visible\" aria-hidden=\"true\"><defs><linearGradient id=\"metro\" gradientUnits=\"userSpaceOnUse\" x1=\"40\" y1=\"24\" x2=\"70\" y2=\"80\"><stop stop-color=\"#fff06a\"/><stop offset=\"1\" stop-color=\"#ff8f3c\"/></linearGradient></defs><path d=\"M46 30Q54 22 62 30L74 74Q75.5 79 70 79L38 79Q32.5 79 34 74Z\" fill=\"url(#metro)\" stroke=\"#1b1233\" stroke-width=\"2.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M49 34Q54 31 59 34L64 58L44 58Z\" fill=\"#2d1a5a\" stroke=\"#1b1233\" stroke-width=\"1.6\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M51 38L57 38\" fill=\"none\" stroke=\"#b79cff\" stroke-width=\"1.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M50 43L58 43\" fill=\"none\" stroke=\"#b79cff\" stroke-width=\"1.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M49 48L59 48\" fill=\"none\" stroke=\"#b79cff\" stroke-width=\"1.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M48 53L60 53\" fill=\"none\" stroke=\"#b79cff\" stroke-width=\"1.2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><g class=\"v-tick\"><path d=\"M52.3 30L55.699999999999996 30Q56.699999999999996 30 56.699999999999996 31L56.699999999999996 59Q56.699999999999996 60 55.699999999999996 60L52.3 60Q51.3 60 51.3 59L51.3 31Q51.3 30 52.3 30Z\" fill=\"#24d8ee\" stroke=\"#1b1233\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M54.0 31L53.99999999999999 31Q54.699999999999996 31 54.699999999999996 31.7L54.699999999999996 57.3Q54.699999999999996 58 53.99999999999999 58L54.0 58Q53.3 58 53.3 57.3L53.3 31.7Q53.3 31 54.0 31Z\" fill=\"#ffffff\" opacity=\"0.55\"/><path d=\"M51.3 30L54 22L56.7 30Z\" fill=\"#f4c89a\" stroke=\"#1b1233\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M52.9 25.3L54 22L55.1 25.3Z\" fill=\"#1b1233\"/><path d=\"M51.0 37L57.0 37Q59.5 37 59.5 39.5L59.5 42.0Q59.5 44.5 57.0 44.5L51.0 44.5Q48.5 44.5 48.5 42.0L48.5 39.5Q48.5 37 51.0 37Z\" fill=\"#ff3fa4\" stroke=\"#1b1233\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/></g><path d=\"M50.8 60a3.2 3.2 0 1 0 6.4 0a3.2 3.2 0 1 0 -6.4 0Z\" fill=\"#ffffff\" stroke=\"#1b1233\" stroke-width=\"1.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><g class=\"v-blink\"><path d=\"M43.1 66.5a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0Z\" fill=\"#1b1233\"/><path d=\"M58.1 66.5a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0Z\" fill=\"#1b1233\"/><path d=\"M46.5 65.2a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z\" fill=\"#ffffff\"/><path d=\"M61.5 65.2a1.2 1.2 0 1 0 2.4 0a1.2 1.2 0 1 0 -2.4 0Z\" fill=\"#ffffff\"/></g><path d=\"M40.5 71.5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z\" fill=\"#ff3fa4\" opacity=\"0.75\"/><path d=\"M63.5 71.5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z\" fill=\"#ff3fa4\" opacity=\"0.75\"/><path d=\"M50 70Q54 76 58 70Z\" fill=\"#1b1233\" stroke=\"#1b1233\" stroke-width=\"1\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M35.5 76.5L72.5 76.5Q76 76.5 76 80.0L76 81.0Q76 84.5 72.5 84.5L35.5 84.5Q32 84.5 32 81.0L32 80.0Q32 76.5 35.5 76.5Z\" fill=\"#1b1233\" stroke=\"#ffffff\" stroke-width=\"0.8\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><path d=\"M37.4 80.5a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0Z\" fill=\"#c24bff\"/><path d=\"M47.1 80.5a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0Z\" fill=\"#24d8ee\"/><path d=\"M56.699999999999996 80.5a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0Z\" fill=\"#6ee75a\"/><path d=\"M66.4 80.5a2.1 2.1 0 1 0 4.2 0a2.1 2.1 0 1 0 -4.2 0Z\" fill=\"#ff5d5d\"/></svg>";
 const gem=(x,y,c,s)=>'<g class="v-fall"'+d(s)+'><rect x="'+x+'" y="'+y+'" width="21" height="17" rx="7" fill="'+c+'" stroke-width="4"/></g>';
 const ART={
  chart:SV('<rect x="36" y="10" width="116" height="132" rx="14" fill="#2d2352"/><path d="M65 18v116M94 18v116M123 18v116" stroke="#57478f" stroke-width="2"/>'+
@@ -9421,6 +9462,8 @@ document.head.append(Object.assign(document.createElement('style'),{textContent:
 :where(button){transition:scale .12s ease-out,filter .12s ease-out}
 :where(button):active{scale:.92;filter:brightness(1.18)}
 button:active svg{animation:vwig .3s ease-out}
+.v-tick{transform-origin:54px 60px;animation:vtick .75s ease-in-out infinite alternate}
+@keyframes vtick{from{transform:rotate(-30deg)}to{transform:rotate(30deg)}}
 .v-bob,.v-float{animation:vbob 2.6s ease-in-out infinite}
 .v-float{animation-duration:3.2s}
 .v-spin,.v-blink,.v-pulse,.v-rec,.v-bounce,.v-flag{transform-box:fill-box;transform-origin:center}
@@ -9535,6 +9578,7 @@ document.head.append(mk('style',{textContent:`
 .c70top h2{margin:0;flex:1;font:900 italic 24px 'Arial Black',Impact,sans-serif;text-transform:uppercase;text-shadow:3px 3px 0 #000}
 .c70top button{border:2px solid #514b6d;border-radius:999px;background:#1c1a27;color:#fff;font:700 13px system-ui,sans-serif;padding:8px 14px}
 .c70top button.go{background:#24d8ee;border-color:#24d8ee;color:#10202a}
+.c70top button.on{background:#ffe45c;border-color:#ffe45c;color:#160f28;max-width:28vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .c70list{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;align-content:start;padding:2px 2px calc(16px + env(safe-area-inset-bottom))}
 .c70card{position:relative;display:flex;flex-direction:column;border-radius:16px;background:#1d1736;border:2px solid #3d3266;border-top:5px solid var(--c);overflow:hidden;animation:c70in .28s cubic-bezier(.34,1.45,.64,1) backwards}
 .c70card.busy{opacity:.5;pointer-events:none}
@@ -9585,9 +9629,9 @@ const songsOf=zip=>Object.keys(zip.files).sort().flatMap(p=>{const m=p.match(/^(
 async function summary(zip,o){
  const s={path:o.path,label:o.label,title:o.id,bpm:0,diffs:[],notes:0,p:[],o:[]};
  try{
-  const c=parseJSON(await zip.file(o.path).async('string'));
+  const c=o.chart?.data||parseJSON(await zip.file(o.path).async('string'));
   const mp=o.path.replace(/-chart((-[^\/]+)?\.json)$/,'-metadata$1');
-  if(zip.file(mp))try{const m=parseJSON(await zip.file(mp).async('string'));s.title=m.songName||o.id;s.bpm=m.timeChanges?.[0]?.bpm||0}catch(e){}
+  if(o.metaT||zip.file(mp))try{const m=o.metaT?.data||parseJSON(await zip.file(mp).async('string'));s.title=m.songName||o.id;s.bpm=m.timeChanges?.[0]?.bpm||0}catch(e){}
   s.diffs=Object.keys(c.notes||{});
   const list=c.notes?.[s.diffs.includes('hard')?'hard':s.diffs[0]]||[];
   const end=list.reduce((a,n)=>Math.max(a,n.t),1);
@@ -9597,10 +9641,11 @@ async function summary(zip,o){
  return s;
 }
 async function libPut(zip,name,songs,blob){
- if(!songs.length||zip.__vsgone)return;
+ if(zip.__vsgone)return;
+ await DB.set('lib:'+zip.__vsid,blob);
+ if(!songs.length)return;
  const entry={id:zip.__vsid,name,savedAt:Date.now(),songs:[]};
  for(const o of songs)entry.songs.push(await summary(zip,o));
- await DB.set('lib:'+entry.id,blob);
  await DB.set('lib',[entry,...(await libList()).filter(x=>x.id!==entry.id)]);
 }
 window.__libPut=libPut;
@@ -9625,10 +9670,10 @@ async function saveCurrent(){
 const box=mk('div',{id:'c70home',hidden:true});
 document.body.append(box);
 $('#fmenu').append(mk('button',{type:'button',id:'c70open',textContent:'♫ Mis charts',onclick:()=>show()}));
-let token=0,busy=false;
+let token=0,busy=false,todos=false;
 const hide=()=>{box.hidden=true};
-function show(){box.hidden=false;render()}
-window.__home=show;
+function show(){todos=false;box.hidden=false;render()}
+window.__home=show;window.__guardar=saveCurrent;window.__migrar=migrate;
 
 const guard=fn=>async(...a)=>{if(busy)return;busy=true;try{await fn(...a)}catch(e){alert('Error: '+(e&&e.message||e))}finally{busy=false}};
 function enter(o,askAudio){
@@ -9651,10 +9696,19 @@ const openChart=guard(async(entry,song,card)=>{
   enter(S.songs.find(s=>s.path===song.path)||S.songs[0]);
  }finally{card.classList.remove('busy')}
 });
-const newChart=guard(async()=>{
+const newChart=guard(async aqui=>{
  const name=((await askText('Nombre de la canción:','Mi canción'))||'').trim();if(!name)return;
  const bpm=+String((await askText('BPM (luego puedes usar “BPM auto”):','120'))??'').replace(',','.');if(!(bpm>0))return;
  const id=name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'')||'cancion';
+ if(aqui&&S.mod){
+  const root=songRoot(),cp=root+'data/songs/'+id+'/'+id+'-chart.json',mp=root+'data/songs/'+id+'/'+id+'-metadata.json';
+  if(S.mod.file(cp))return alert('Este mod ya tiene una canción con ese nombre.');
+  const chart=newChartData('normal',1),meta=newMetaData(id,{name,bpm});
+  const o={path:cp,root,id,vari:'',label:id,chart:{path:cp,data:chart},meta,metaT:{path:mp,data:meta},wave:null};
+  S.mod.file(cp,JSON.stringify(chart,null,2),{createFolders:false});S.mod.file(mp,JSON.stringify(meta,null,2),{createFolders:false});
+  S.dirty.set(cp,o.chart);S.dirty.set(mp,o.metaT);S.songs.push(o);S.rev++;
+  await autosave(true);return enter(o,true);
+ }
  if(!(await saveCurrent()))return;
  const z=new JSZip(),base='data/songs/'+id+'/'+id;
  z.file('_polymod_meta.json',JSON.stringify({title:name,description:'Mod creado con Editores V-Slice',contributors:[{name:'Yo'}],homepage:'',api_version:'0.8.0',mod_version:'1.0.0',license:'Apache-2.0'},null,2));
@@ -9694,23 +9748,40 @@ function card(entry,s,i){
  const c=mk('div',{className:'c70card'});c.style.setProperty('--c','hsl('+hue+' 85% 65%)');c.style.animationDelay=Math.min(i,10)*35+'ms';
  const go=mk('button',{type:'button',className:'c70go',onclick:()=>openChart(entry,s,c)});
  go.innerHTML=skyline(s);
- go.append(mk('b',{textContent:s.title}),mk('small',{textContent:(s.bpm?s.bpm+' BPM · ':'')+s.notes+' notas · '+entry.name}));
+ go.append(mk('b',{textContent:s.title}),mk('small',{textContent:(s.bpm?s.bpm+' BPM · ':'')+s.notes+' notas · '+entry.name.replace(/\.zip$/i,'')}));
  c.append(go,mk('div',{className:'c70foot'},...s.diffs.slice(0,3).map(d=>mk('i',{textContent:d})),
-  mk('span',{textContent:fmtTime(entry.savedAt)}),mk('button',{type:'button',textContent:'✕',title:'Borrar',onclick:()=>remove(entry)})));
+  mk('span',{textContent:entry.savedAt?fmtTime(entry.savedAt):''}),...(entry.saved?[mk('button',{type:'button',textContent:'✕',title:'Borrar',onclick:()=>remove(entry)})]:[])));
  return c;
 }
 async function render(){
- const my=++token,list=mk('div',{className:'c70list'},mk('small',{textContent:'Cargando…'}));
- box.replaceChildren(mk('div',{className:'c70top'},mk('h2',{textContent:'Mis charts'}),
+ const my=++token,list=mk('div',{className:'c70list'},mk('small',{textContent:'Cargando tu mod…'}));
+ const top=mk('div',{className:'c70top'},mk('h2',{textContent:'Mis charts'}),
   mk('button',{type:'button',textContent:'Abrir ZIP',onclick:openFile}),
-  mk('button',{type:'button',className:'go',textContent:'Editores ›',onclick:hide})),list);
+  mk('button',{type:'button',className:'go',textContent:'Editores ›',onclick:hide}));
+ box.replaceChildren(top,list);
  try{
+  await window.__inicio;
   while(saving)await sleep(120);
   await migrate();
-  const lib=await libList();if(my!==token)return;
-  const plus=mk('button',{type:'button',className:'c70new',onclick:newChart},mk('em',{textContent:'+'}),mk('span',{textContent:'Nuevo chart'}));
-  let i=0;list.replaceChildren(plus,...lib.flatMap(e=>e.songs.map(s=>card(e,s,i++))));
-  if(!lib.length){const empty=mk('div',{className:'c70empty'});empty.innerHTML=window.__art?.MASCOT||'';empty.append(mk('span',{textContent:'Aún no hay charts guardados. Crea uno o abre un ZIP.'}));list.append(empty)}
+  const lib=(await libList()).map(e=>({...e,saved:true}));
+  let cur=null;
+  if(S.mod){
+   S.mod.__vsid||=newId();
+   const songs=[];for(const o of S.songs)songs.push(await summary(S.mod,o));
+   const old=lib.find(e=>e.id===S.mod.__vsid);
+   cur={id:S.mod.__vsid,name:S.modName,savedAt:old?.savedAt,saved:!!old,songs};
+  }
+  if(my!==token)return;
+  const solo=!!cur&&!todos;
+  if(cur){
+   const tab=(text,on,val)=>mk('button',{type:'button',className:on?'on':'',textContent:text,onclick:()=>{todos=val;render()}});
+   top.querySelector('h2').after(tab(cur.name.replace(/\.zip$/i,''),solo,false),tab('Todos',!solo,true));
+  }
+  const entries=solo?[cur]:cur&&!cur.saved?[cur,...lib]:lib;
+  const plus=mk('button',{type:'button',className:'c70new',onclick:()=>newChart(solo)},mk('em',{textContent:'+'}),mk('span',{textContent:solo?'Nuevo chart':'Nuevo mod con chart'}));
+  let i=0;const cards=entries.flatMap(e=>e.songs.map(s=>card(e,s,i++)));
+  list.replaceChildren(plus,...cards);
+  if(!cards.length){const empty=mk('div',{className:'c70empty'});empty.innerHTML=window.__art?.MASCOT||'';empty.append(mk('span',{textContent:solo?'Este mod aún no tiene charts.':'Aún no hay charts guardados.'}));list.append(empty)}
  }catch(e){if(my===token)list.replaceChildren(mk('small',{textContent:'No se pudieron leer tus charts: '+(e&&e.message||e)}))}
 }
 const back=window.__closePreview;
